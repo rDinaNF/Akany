@@ -1,0 +1,157 @@
+@import "tailwindcss";
+
+
+@layer base { body { @apply bg-gray-50; } }
+
+#root {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 2rem;
+  text-align: center;
+}
+
+.logo {
+  height: 6em;
+  padding: 1.5em;
+  will-change: filter;
+  transition: filter 300ms;
+}
+.logo:hover {
+  filter: drop-shadow(0 0 2em #646cffaa);
+}
+.logo.react:hover {
+  filter: drop-shadow(0 0 2em #61dafbaa);
+}
+
+@keyframes logo-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a:nth-of-type(2) .logo {
+    animation: logo-spin infinite 20s linear;
+  }
+}
+
+.card {
+  padding: 2em;
+}
+
+.read-the-docs {
+  color: #888;
+}
+
+
+
+/****************************************/
+
+/** {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}*/
+
+.App {
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Roboto\", \"Oxygen\", \"Ubuntu\", \"Cantarell\", \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif;
+}
+
+button {
+    transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+input:focus, 
+textarea:focus, 
+select:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+}
+
+
+/***********table*****************/
+/* src/App.css (ou index.css) */
+
+/* S'assurer que ces règles ont priorité raisonnable */
+main table,
+table {
+  width: 100%;
+  border-collapse: separate; /* permet d'avoir un filet visible si besoin */
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Alignement à gauche pour toutes les cellules et en-têtes */
+table th,
+table td {
+  text-align: left;
+  padding: 0.75rem 0.75rem; /* ajuster l'espacement si besoin */
+  vertical-align: middle;
+  color: #111827; /* text-gray-900 */
+  font-size: 0.9375rem; /* 15px approximatif */
+}
+
+/* Filet entre chaque ligne : on applique le bord bas sur les cellules */
+table tbody tr td {
+  border-bottom: 1px solid rgba(229, 231, 235, 1); /* gray-200 */
+}
+
+/* Option : enlever le filet sur la dernière ligne */
+table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Surbrillance de la ligne au survol */
+table tbody tr {
+  transition: background-color 150ms ease, transform 80ms ease;
+}
+table tbody tr:hover {
+  background-color: rgba(99, 102, 241, 0.06); /* indigo-500/6% : léger surlignage */
+}
+
+/* Si vous utilisez des lignes sélectionnées (aria-selected) */
+table tbody tr[aria-selected="true"] {
+  background-color: rgba(99, 102, 241, 0.12);
+}
+
+/* Amélioration visuelle pour les en-têtes */
+table thead th {
+  font-weight: 600;
+  color: #374151; /* text-gray-700 */
+  background: transparent;
+  border-bottom: 1px solid rgba(229, 231, 235, 1);
+}
+
+/* Aligner à droite uniquement la colonne Actions (dernière colonne) */
+table tbody tr td:last-child, table thead tr th:last-child {
+  text-align: right; }
+/* Si certaines tables ont une structure différente (Actions pas en dernière colonne), ajoutez la classe .actions-cell sur les <td> correspondants et utilisez : */
+table td.actions-cell, table th.actions-cell {
+  text-align: right;
+}
+
+
+/* Responsive : garder le padding sur petits écrans */
+@media (max-width: 640px) {
+  table th,
+  table td {
+    padding: 0.5rem;
+    font-size: 0.875rem;
+  }
+}
+
+@media print {
+  aside, nav, .no-print, .header, .Toaster { display: none !important; }
+  main { margin: 0; padding: 0; }
+  #bulletin { box-shadow: none; margin: 0; padding: 0; width: 100%; }
+  /* forcer couleurs d'arrière-plan si nécessaire */
+  body { background: white; }
+}
