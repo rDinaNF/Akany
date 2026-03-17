@@ -46,37 +46,37 @@ export default function Students() {
 
 
   const handleImportCSV = (event) => {
-  console.log('handleImportCSV called', event);
-  const file = event.target.files[0];
-  console.log('file:', file);
-  if (!file) return;
+    console.log('handleImportCSV called', event);
+    const file = event.target.files[0];
+    console.log('file:', file);
+    if (!file) return;
 
-  Papa.parse(file, {
-    header: true,
-    skipEmptyLines: true,
-    complete: (results) => {
-      const rows = results.data;
+    Papa.parse(file, {
+      header: true,
+      skipEmptyLines: true,
+      complete: (results) => {
+        const rows = results.data;
 
-      const existing = getStoredData("students", []);
-      const newStudents = rows.map((row, index) => ({
-        id: `csv-${Date.now()}-${index}`,
-        prenom: row.prenom?.trim() || "",
-        nom: row.nom?.trim() || "",
-        classe: row.classe?.trim() || "",
-        dateNaissance: row.dateNaissance?.trim() || "",
-      }));
+        const existing = getStoredData("students", []);
+        const newStudents = rows.map((row, index) => ({
+          id: `csv-${Date.now()}-${index}`,
+          prenom: row.prenom?.trim() || "",
+          nom: row.nom?.trim() || "",
+          classe: row.classe?.trim() || "",
+          dateNaissance: row.dateNaissance?.trim() || "",
+        }));
 
-      const updated = [...existing, ...newStudents];
-      setStoredData("students", updated);
-      setStudents(updated);
+        const updated = [...existing, ...newStudents];
+        setStoredData("students", updated);
+        setStudents(updated);
 
-      toast.success(`${newStudents.length} élèves importés`);
-    },
-    error: () => {
-      toast.error("Erreur lors de la lecture du fichier CSV");
-    }
-  });
-};
+        toast.success(`${newStudents.length} élèves importés`);
+      },
+      error: () => {
+        toast.error("Erreur lors de la lecture du fichier CSV");
+      }
+    });
+  };
 
 
   // Modal state and form state
@@ -228,88 +228,92 @@ export default function Students() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Élèves</h1>
-          <p className="text-left text-gray-600 mt-1">{students.length} élèves</p>
+          <h1 className="text-left text-2xl font-bold text-slate-900">Élèves</h1>
+          <p className="text-left text-slate-500 font-medium">{students.length} élèves enregistrés</p>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div className="relative group w-full sm:w-64">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4 group-focus-within:text-slate-900 transition-colors" />
             <Input
-              placeholder="Rechercher un élève..."
+              placeholder="Rechercher..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10"
+              className="pl-10 h-10 w-full"
             />
           </div>
-<input
-  type="file"
-  accept=".csv"
-  ref={fileInputRef}
-  onChange={handleImportCSV}
-  className="hidden"
-/>
-
-<Button
-  variant="outline"
-  onClick={() => fileInputRef.current?.click()}
->
-  Importer CSV
-</Button>          
-          <Button onClick={openAddModal}>
-            <Plus className="w-4 h-4 mr-2" />
-            Ajouter un élève
-          </Button>
+          <div className="flex items-center gap-2">
+            <input
+              type="file"
+              accept=".csv"
+              ref={fileInputRef}
+              onChange={handleImportCSV}
+              className="hidden"
+            />
+            <Button
+              variant="outline"
+              onClick={() => fileInputRef.current?.click()}
+              className="flex-1 sm:flex-none"
+            >
+              Importer
+            </Button>
+            <Button onClick={openAddModal} className="flex-1 sm:flex-none">
+              <Plus className="w-4 h-4 mr-2" />
+              Ajouter
+            </Button>
+          </div>
         </div>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Liste des élèves</CardTitle>
+      <Card className="border-none shadow-xl glass overflow-hidden">
+        <CardHeader className="border-b border-slate-100/50">
+          <CardTitle className="text-lg font-bold text-slate-900">Liste des élèves</CardTitle>
         </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Nom</TableHead>
-                <TableHead>Prénom</TableHead>
-                <TableHead>Date de naissance</TableHead>
-                <TableHead>Classe</TableHead>
-                <TableHead>Niveau</TableHead>
-                <TableHead>Contact</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filtered.length === 0 ? (
+        <CardContent className="p-0 sm:p-6">
+          <div className="overflow-x-auto">
+            <Table className="min-w-[800px] sm:min-w-0">
+              <TableHeader>
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center text-gray-500">Aucun élève trouvé</TableCell>
+                  <TableHead>Nom</TableHead>
+                  <TableHead>Prénom</TableHead>
+                  <TableHead>Date de naissance</TableHead>
+                  <TableHead>Classe</TableHead>
+                  <TableHead>Niveau</TableHead>
+                  <TableHead>Contact</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
-              ) : (
-                filtered.map((s) => (
-                  <TableRow key={s.id}>
-                    <TableCell>{s.nom}</TableCell>
-                    <TableCell>{s.prenom}</TableCell>
-                    <TableCell>{formatDateToDDMMYYYY(s.dateNaissance)}</TableCell>
-                    <TableCell>{s.classe}</TableCell>
-                    <TableCell><span className='px-2 py-1 bg-purple-100 text-purple-800 rounded-full text-xs font-medium'>{s.niveau}</span></TableCell>
-                    <TableCell>{s.telephone}</TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex justify-end gap-2">
-                        <Button variant="ghost" size="sm" onClick={() => openEditModal(s)}>
-                          <Pencil className="w-4 h-4" />
-                        </Button>
-                        <Button variant="ghost" size="sm" onClick={() => handleDelete(s.id)}>
-                          <Trash2 className="w-4 h-4 text-red-600" />
-                        </Button>
-                      </div>
-                    </TableCell>
+              </TableHeader>
+              <TableBody>
+                {filtered.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={7} className="text-center text-gray-500">Aucun élève trouvé</TableCell>
                   </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
+                ) : (
+                  filtered.map((s) => (
+                    <TableRow key={s.id}>
+                      <TableCell>{s.nom}</TableCell>
+                      <TableCell>{s.prenom}</TableCell>
+                      <TableCell>{formatDateToDDMMYYYY(s.dateNaissance)}</TableCell>
+                      <TableCell>{s.classe}</TableCell>
+                      <TableCell><span className='px-2 py-1 bg-purple-100 text-purple-800 rounded-full text-xs font-medium'>{s.niveau}</span></TableCell>
+                      <TableCell>{s.telephone}</TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex justify-end gap-2">
+                          <Button variant="ghost" size="sm" onClick={() => openEditModal(s)}>
+                            <Pencil className="w-4 h-4" />
+                          </Button>
+                          <Button variant="ghost" size="sm" onClick={() => handleDelete(s.id)}>
+                            <Trash2 className="w-4 h-4 text-red-600" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
         </CardContent>
       </Card>
 

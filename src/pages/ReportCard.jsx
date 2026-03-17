@@ -1,10 +1,11 @@
 // src/pages/ReportCard.jsx
 import React, { useEffect, useMemo, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { Button } from '../components/ui/button';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '../components/ui/select';
-import { getStoredData, mockStudents, mockGrades, mockSubjects } from '../mock/schoolData';
+import { getStoredData, mockStudents, mockGrades } from '../mock/schoolData';
 import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/card';
+import { BookOpen } from 'lucide-react';
 
 /**
  * Petit utilitaire local pour formater une date ISO (YYYY-MM-DD ou ISO complet)
@@ -53,16 +54,14 @@ function computeAggregates(gradesForStudent, visibleTrimesters) {
   const globalCount = subjects.reduce((a, s) => a + s.notesList.length, 0);
   const globalAverage = globalCount ? globalTotal / globalCount : null;
 
-  return { subjects, globalTotal, globalCount, globalAverage };
+  return { subjects, globalTotal, globalAverage };
 }
 
 export default function ReportCard() {
   const { studentId: paramStudentId } = useParams();
-  const navigate = useNavigate();
 
   const [students, setStudents] = useState([]);
   const [grades, setGrades] = useState([]);
-  const [subjects, setSubjects] = useState([]);
 
   const [selectedStudentId, setSelectedStudentId] = useState(paramStudentId || '');
   const [trimester, setTrimester] = useState('ALL'); // 'T1' | 'T2' | 'T3' | 'ALL'
@@ -71,11 +70,9 @@ export default function ReportCard() {
     // Charger les données mock / localStorage
     const s = getStoredData('students', mockStudents);
     const g = getStoredData('grades', mockGrades);
-    const sub = getStoredData('subjects', mockSubjects);
 
     setStudents(Array.isArray(s) ? s : []);
     setGrades(Array.isArray(g) ? g : []);
-    setSubjects(Array.isArray(sub) ? sub : []);
 
     // si paramStudentId présent, le sélectionner ; sinon sélectionner le premier élève si aucun sélectionné
     if (paramStudentId) {
@@ -101,7 +98,7 @@ export default function ReportCard() {
     return grades.filter(g => g.eleveId === selectedStudentId);
   }, [grades, selectedStudentId]);
 
-  const { subjects: subjectsAgg, globalTotal, globalCount, globalAverage } = useMemo(
+  const { subjects: subjectsAgg, globalTotal, globalAverage } = useMemo(
     () => computeAggregates(gradesForStudent, visibleTrimesters),
     [gradesForStudent, visibleTrimesters]
   );
@@ -110,24 +107,18 @@ export default function ReportCard() {
     window.print();
   };
 
-  const handleOpenStudent = (id) => {
-    // naviguer vers la fiche élève si besoin
-    navigate(`/students`);
-    // on pourrait naviguer vers une route détaillée si existante
-  };
-
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Bulletin de notes</h1>
+          <h1 className="text-left text-2xl font-bold">Bulletin de notes</h1>
           <p className="text-gray-600 mt-1">Générer le bulletin d'un élève et l'imprimer</p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="w-72">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div className="w-full sm:w-72">
             <Select value={selectedStudentId} onValueChange={(v) => setSelectedStudentId(v)}>
-              <SelectTrigger>
+              <SelectTrigger className="w-full">
                 <SelectValue placeholder="Sélectionner un élève" />
               </SelectTrigger>
               <SelectContent>
@@ -140,9 +131,9 @@ export default function ReportCard() {
             </Select>
           </div>
 
-          <div>
+          <div className="w-full sm:w-auto">
             <Select value={trimester} onValueChange={(v) => setTrimester(v)}>
-              <SelectTrigger>
+              <SelectTrigger className="w-full sm:w-[180px]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -154,70 +145,74 @@ export default function ReportCard() {
             </Select>
           </div>
 
-          <Button onClick={handlePrint}>Imprimer</Button>
+          <Button onClick={handlePrint} className="w-full sm:w-auto">Imprimer</Button>
         </div>
       </div>
 
-      <Card>
-        <CardHeader>
+      <Card className="border-none shadow-none bg-transparent lg:bg-white lg:border lg:shadow-sm">
+        <CardHeader className="hidden lg:block">
           <CardTitle>Prévisualisation du bulletin</CardTitle>
         </CardHeader>
-        <CardContent>
-          <div id="bulletin" className="bg-white p-6 rounded shadow">
-            {/* En-tête */}
-            <div className="flex justify-between items-start mb-6">
-              <div>
-                <h2 className="text-lg font-semibold">École Primaire</h2>
-                <p className="text-sm text-gray-600">Bulletin scolaire</p>
+        <CardContent className="p-0 sm:p-6">
+          <div id="bulletin" className="bg-white p-4 sm:p-10 rounded-xl shadow-2xl border border-slate-100 max-w-4xl mx-auto my-0 sm:my-8 print:shadow-none print:border-none print:m-0 print:p-0">
+            {/* Header / Seal */}
+            <div className="flex flex-col sm:flex-row justify-between items-center sm:items-start space-y-4 sm:space-y-0 mb-10 pb-8 border-b-2 border-slate-900">
+              <div className="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+                <div className="w-16 h-16 bg-slate-900 rounded-2xl flex items-center justify-center shadow-lg print:shadow-none">
+                  <BookOpen className="w-10 h-10 text-white" />
+                </div>
+                <div>
+                  <h2 className="text-3xl font-black text-slate-900 tracking-tighter uppercase">Akany Ando</h2>
+                  <p className="text-sm font-bold text-slate-500 tracking-[0.2em] uppercase">Excellence Scolaire</p>
+                </div>
               </div>
-              <div className="text-sm text-right">
-                <div>Date d'édition: {formatDateToDDMMYYYY(new Date().toISOString())}</div>
-                <div>Année scolaire: {new Date().getFullYear()}</div>
-              </div>
-            </div>
-
-            {/* Informations élève */}
-            <div className="grid grid-cols-2 gap-4 mb-6">
-              <div>
-                <p className="text-sm text-gray-600">Nom et prénom</p>
-                <p className="font-medium">{student ? `${student.prenom} ${student.nom}` : '—'}</p>
-              </div>
-              <div>
-                <p className="text-sm text-gray-600">Classe</p>
-                <p className="font-medium">{student?.classe || '—'}</p>
-              </div>
-              <div>
-                <p className="text-sm text-gray-600">Date de naissance</p>
-                <p className="font-medium">{student?.dateNaissance ? formatDateToDDMMYYYY(student.dateNaissance) : '—'}</p>
-              </div>
-              <div>
-                <p className="text-sm text-gray-600">Trimestres affichés</p>
-                <p className="font-medium">{visibleTrimesters.join(', ')}</p>
+              <div className="text-center sm:text-right">
+                <h3 className="text-xl font-bold text-slate-900 uppercase">Bulletin Officiel</h3>
+                <p className="text-sm font-medium text-slate-500">Année Académique {new Date().getFullYear()}-{new Date().getFullYear() + 1}</p>
               </div>
             </div>
 
-            {/* Tableau des matières / notes */}
-            <div className="overflow-x-auto">
-              <table className="w-full border-separate border-spacing-0">
+            {/* Student Info Box */}
+            <div className="bg-slate-50 rounded-2xl p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10 border border-slate-100 print:bg-transparent print:border-slate-200">
+              <div className="space-y-1">
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Élève</p>
+                <p className="font-bold text-slate-900 text-lg uppercase">{student ? `${student.prenom} ${student.nom}` : '—'}</p>
+              </div>
+              <div className="space-y-1">
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Classe / Niveau</p>
+                <p className="font-bold text-slate-900 text-lg">{student?.classe || '—'} <span className="text-slate-300 font-light mx-1">|</span> {student?.niveau || '—'}</p>
+              </div>
+              <div className="space-y-1">
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Date de Naissance</p>
+                <p className="font-bold text-slate-900 text-lg">{student?.dateNaissance ? formatDateToDDMMYYYY(student.dateNaissance) : '—'}</p>
+              </div>
+              <div className="space-y-1 text-left sm:text-right lg:text-right">
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Période</p>
+                <p className="font-bold text-slate-900 text-lg uppercase">{trimester === 'ALL' ? 'Annuel' : trimester}</p>
+              </div>
+            </div>
+
+            {/* Grades Table */}
+            <div className="overflow-x-auto rounded-2xl border border-slate-200 mb-10">
+              <table className="w-full border-collapse min-w-[600px] sm:min-w-0">
                 <thead>
-                  <tr>
-                    <th className="text-left px-3 py-2">Matière</th>
+                  <tr className="bg-slate-900 text-white">
+                    <th className="text-left px-6 py-4 font-bold uppercase tracking-wider text-xs">Matières Enseignées</th>
                     {visibleTrimesters.map(t => (
-                      <th key={t} className="text-left px-3 py-2">{t}</th>
+                      <th key={t} className="text-center px-4 py-4 font-bold uppercase tracking-wider text-xs">{t}</th>
                     ))}
-                    <th className="text-left px-3 py-2">Total</th>
-                    <th className="text-left px-3 py-2">Moyenne</th>
+                    <th className="text-center px-6 py-4 font-bold uppercase tracking-wider text-xs bg-slate-800">Total / 20</th>
+                    <th className="text-center px-6 py-4 font-bold uppercase tracking-wider text-xs bg-slate-700">Moyenne</th>
                   </tr>
                 </thead>
 
-                <tbody>
+                <tbody className="divide-y divide-slate-100">
                   {subjectsAgg.length === 0 ? (
                     <tr>
-                      <td colSpan={3 + visibleTrimesters.length} className="text-center py-6">Aucune note disponible</td>
+                      <td colSpan={3 + visibleTrimesters.length} className="text-center py-12 text-slate-400 font-medium italic">Aucun relevé de notes pour cette période</td>
                     </tr>
                   ) : (
                     subjectsAgg.map(s => {
-                      // construire map trimestre->note pour affichage
                       const notesByTrim = {};
                       gradesForStudent.forEach(g => {
                         if (g.matiere === s.matiere && visibleTrimesters.includes(g.trimestre)) {
@@ -226,13 +221,21 @@ export default function ReportCard() {
                       });
 
                       return (
-                        <tr key={s.matiere} className="odd:bg-white even:bg-gray-50">
-                          <td className="px-3 py-2 font-medium">{s.matiere}</td>
+                        <tr key={s.matiere} className="hover:bg-slate-50 transition-colors">
+                          <td className="px-6 py-4 font-bold text-slate-700">{s.matiere}</td>
                           {visibleTrimesters.map(t => (
-                            <td key={t} className="px-3 py-2">{notesByTrim[t] != null ? `${notesByTrim[t]}` : '-'}</td>
+                            <td key={t} className="px-4 py-4 text-center font-medium text-slate-600">
+                              {notesByTrim[t] != null ? (
+                                <span className={Number(notesByTrim[t]) < 10 ? 'text-red-500 font-bold' : ''}>{notesByTrim[t]}</span>
+                              ) : '-'}
+                            </td>
                           ))}
-                          <td className="px-3 py-2">{s.total}</td>
-                          <td className="px-3 py-2">{s.moyenne != null ? s.moyenne.toFixed(2) : '-'}</td>
+                          <td className="px-6 py-4 text-center font-black text-slate-900 bg-slate-50/50">{s.total}</td>
+                          <td className="px-6 py-4 text-center font-black text-slate-900 bg-slate-100/30">
+                            {s.moyenne != null ? (
+                              <span className={s.moyenne < 10 ? 'text-red-600' : 'text-indigo-600'}>{s.moyenne.toFixed(2)}</span>
+                            ) : '-'}
+                          </td>
                         </tr>
                       );
                     })
@@ -240,28 +243,38 @@ export default function ReportCard() {
                 </tbody>
 
                 <tfoot>
-                  <tr>
-                    <td className="px-3 py-3 font-semibold">Total général</td>
+                  <tr className="bg-slate-50 border-t-2 border-slate-200">
+                    <td className="px-6 py-6 font-black text-slate-900 uppercase tracking-tighter text-lg">Résultat Global</td>
                     <td colSpan={visibleTrimesters.length} />
-                    <td className="px-3 py-3 font-semibold">{globalTotal}</td>
-                    <td className="px-3 py-3 font-semibold">{globalAverage != null ? globalAverage.toFixed(2) : '-'}</td>
+                    <td className="px-6 py-6 text-center font-black text-slate-900 text-xl">{globalTotal}</td>
+                    <td className="px-6 py-6 text-center">
+                      <div className={`inline-block px-4 py-2 rounded-xl font-black text-xl shadow-sm ${globalAverage && globalAverage >= 10 ? 'bg-green-600 text-white' : 'bg-red-600 text-white'
+                        }`}>
+                        {globalAverage != null ? globalAverage.toFixed(2) : '-'}
+                      </div>
+                    </td>
                   </tr>
                 </tfoot>
               </table>
             </div>
 
-            {/* Observations et signature */}
-            <div className="mt-8 grid grid-cols-2 gap-6">
-              <div>
-                <p className="text-sm text-gray-600">Observations</p>
-                <div className="min-h-[80px] border border-gray-200 rounded p-3 text-sm">
-                  {gradesForStudent.length ? gradesForStudent.map(g => g.commentaire).filter(Boolean).join(' — ') : 'Aucune observation.'}
+            {/* Observations and Footer */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-10 mt-12 pb-10">
+              <div className="space-y-4">
+                <h4 className="text-xs font-black text-slate-900 uppercase tracking-widest border-l-4 border-slate-900 pl-3">Appréciation de l'équipe pédagogique</h4>
+                <div className="min-h-[120px] bg-slate-50 border border-slate-100 rounded-2xl p-6 text-sm text-slate-600 leading-relaxed italic print:bg-transparent print:border-slate-200">
+                  {gradesForStudent.length ? gradesForStudent.map(g => g.commentaire).filter(Boolean).join(' — ') : 'Aucune observation enregistrée pour cette période.'}
                 </div>
               </div>
 
-              <div className="text-right">
-                <p className="text-sm text-gray-600">Signature du professeur</p>
-                <div className="mt-8 border-t border-gray-200 pt-4 text-sm">Nom et signature</div>
+              <div className="flex flex-col justify-between">
+                <div className="text-right space-y-2">
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Fait à Paris, le {formatDateToDDMMYYYY(new Date().toISOString())}</p>
+                  <p className="text-xs font-bold text-slate-900 uppercase tracking-widest">Le Directeur d'Établissement</p>
+                </div>
+                <div className="mt-12 border-b-2 border-dashed border-slate-200 h-24 relative">
+                  <span className="absolute -bottom-6 right-0 text-[10px] font-medium text-slate-400 italic">Cachet et Signature Authentifiés</span>
+                </div>
               </div>
             </div>
           </div>

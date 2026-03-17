@@ -173,72 +173,74 @@ export default function Teachers() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Professeurs</h1>
-          <p className="text-left text-gray-600 mt-1">{teachers.length} professeurs</p>
+          <h1 className="text-left text-2xl font-bold text-slate-900">Professeurs</h1>
+          <p className="text-left text-slate-500 font-medium">{teachers.length} professeurs enregistrés</p>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div className="relative group w-full sm:w-64">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4 group-focus-within:text-slate-900 transition-colors" />
             <Input
-              placeholder="Rechercher un professeur..."
+              placeholder="Rechercher..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10"
+              className="pl-10 h-10 w-full"
             />
           </div>
-          <Button onClick={openAddModal}>
+          <Button onClick={openAddModal} className="w-full sm:w-auto">
             <Plus className="w-4 h-4 mr-2" />
-            Ajouter un profésseur
+            Ajouter un professeur
           </Button>
         </div>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Liste des professeurs</CardTitle>
+      <Card className="border-none shadow-xl glass overflow-hidden">
+        <CardHeader className="border-b border-slate-100/50">
+          <CardTitle className="text-lg font-bold text-slate-900">Liste des professeurs</CardTitle>
         </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Nom</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Téléphone</TableHead>
-                <TableHead>Matières</TableHead>
-                <TableHead>Classes</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filtered.length === 0 ? (
+        <CardContent className="p-0 sm:p-6">
+          <div className="overflow-x-auto">
+            <Table className="min-w-[800px] sm:min-w-0">
+              <TableHeader>
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center text-gray-500">Aucun professeur trouvé</TableCell>
+                  <TableHead>Nom</TableHead>
+                  <TableHead>Email</TableHead>
+                  <TableHead>Téléphone</TableHead>
+                  <TableHead>Matières</TableHead>
+                  <TableHead>Classes</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
-              ) : (
-                filtered.map((t) => (
-                  <TableRow key={t.id}>
-                    <TableCell>{t.prenom} {t.nom}</TableCell>
-                    <TableCell>{t.email}</TableCell>
-                    <TableCell>{t.telephone}</TableCell>
-                    <TableCell><span className='px-2 py-1 bg-green-100 text-blue-800 rounded-full text-xs'>{(t.matieresEnseignees || []).join(', ')}</span></TableCell>
-                    <TableCell><span className='px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs'>{(t.classesPrincipales || []).join(', ')}</span></TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex justify-end gap-2">
-                        <Button variant="ghost" size="sm" onClick={() => openEditModal(t)}>
-                          <Pencil className="w-4 h-4" />
-                        </Button>
-                        <Button variant="ghost" size="sm" onClick={() => handleDelete(t.id)}>
-                          <Trash2 className="w-4 h-4 text-red-600" />
-                        </Button>
-                      </div>
-                    </TableCell>
+              </TableHeader>
+              <TableBody>
+                {filtered.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={6} className="text-center text-gray-500">Aucun professeur trouvé</TableCell>
                   </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
+                ) : (
+                  filtered.map((t) => (
+                    <TableRow key={t.id}>
+                      <TableCell>{t.prenom} {t.nom}</TableCell>
+                      <TableCell>{t.email}</TableCell>
+                      <TableCell>{t.telephone}</TableCell>
+                      <TableCell><span className='px-2 py-1 bg-green-100 text-blue-800 rounded-full text-xs'>{(t.matieresEnseignees || []).join(', ')}</span></TableCell>
+                      <TableCell><span className='px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs'>{(t.classesPrincipales || []).join(', ')}</span></TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex justify-end gap-2">
+                          <Button variant="ghost" size="sm" onClick={() => openEditModal(t)}>
+                            <Pencil className="w-4 h-4" />
+                          </Button>
+                          <Button variant="ghost" size="sm" onClick={() => handleDelete(t.id)}>
+                            <Trash2 className="w-4 h-4 text-red-600" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
         </CardContent>
       </Card>
 

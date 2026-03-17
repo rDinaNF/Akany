@@ -31,85 +31,100 @@ export default function Dashboard() {
   ];
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900">Tableau de bord</h1>
-        <p className="text-gray-600 mt-1">
-          Bienvenue, {currentUser.prenom} {currentUser.nom} {currentUser.role ? `(${currentUser.role})` : ''}
-        </p>
+    <div className="space-y-8 animate-in fade-in duration-500">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-left text-2xl font-bold tracking-tight text-slate-900">Tableau de bord</h1>
+          <p className="text-slate-500 mt-2 font-medium">
+            Ravi de vous revoir, <span className="text-slate-900">{currentUser.prenom} {currentUser.nom}</span> {currentUser.role ? `— ${currentUser.role}` : ''}
+          </p>
+        </div>
+        <div className="flex items-center gap-3">
+          <div className="px-4 py-2 bg-white rounded-xl border border-slate-200 shadow-sm flex items-center gap-2">
+            <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+            <span className="text-sm font-semibold text-slate-600">Système en ligne</span>
+          </div>
+        </div>
       </div>
 
+      {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {statCards.map((stat) => {
           const Icon = stat.icon;
           return (
-            <Card key={stat.title} className="hover:shadow-lg transition-shadow">
+            <Card key={stat.title} className="group hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 border-none glass overflow-hidden">
+              <div className={`absolute top-0 right-0 w-24 h-24 -mr-8 -mt-8 rounded-full opacity-10 transition-transform group-hover:scale-150 ${stat.bgColor}`} />
               <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium text-gray-600">{stat.title}</CardTitle>
-                <div className={`p-2 rounded-lg ${stat.bgColor}`}>
+                <CardTitle className="text-sm font-bold text-slate-500 uppercase tracking-wider">{stat.title}</CardTitle>
+                <div className={`p-2.5 rounded-xl ${stat.bgColor} shadow-sm group-hover:scale-110 transition-transform`}>
                   <Icon className={`w-5 h-5 ${stat.color}`} />
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="text-3xl font-bold">{stat.value}</div>
+                <div className="text-4xl font-bold text-slate-900">{stat.value}</div>
+                <p className="text-xs text-slate-400 mt-2 font-medium">Total enregistré</p>
               </CardContent>
             </Card>
           );
         })}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>Activités récentes</CardTitle>
+      {/* Main Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* Recent Activities */}
+        <Card className="lg:col-span-2 border-none glass shadow-xl rounded-2xl">
+          <CardHeader className="border-b border-slate-100/50">
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-xl font-bold text-slate-900">Activités récentes</CardTitle>
+              <button className="text-sm font-semibold text-indigo-600 hover:text-indigo-700">Voir tout</button>
+            </div>
           </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div className="flex items-start space-x-3 pb-3 border-b">
-                <div className="w-2 h-2 bg-blue-500 rounded-full mt-2" />
-                <div>
-                  <p className="text-sm font-medium">Nouveau élève inscrit</p>
-                  <p className="text-left text-xs text-gray-500">Il y a 2 heures</p>
+          <CardContent className="pt-6">
+            <div className="space-y-6">
+              {[
+                { title: 'Nouveau élève inscrit', time: 'Il y a 2 heures', color: 'bg-blue-500', details: 'Lucas Durand a rejoint la classe CP-A' },
+                { title: 'Notes saisies - Mathématiques', time: 'Il y a 5 heures', color: 'bg-green-500', details: 'Notes enregistrées pour la classe CP-A' },
+                { title: 'Nouvelle classe créée', time: 'Hier', color: 'bg-purple-500', details: 'La classe CE2-B est maintenant disponible' }
+              ].map((activity, i) => (
+                <div key={i} className="flex items-start space-x-4 group">
+                  <div className="relative mt-1">
+                    <div className={`w-3 h-3 ${activity.color} rounded-full ring-4 ring-white shadow-sm`} />
+                    {i !== 2 && <div className="absolute top-3 left-1.5 w-px h-12 bg-slate-100" />}
+                  </div>
+                  <div className="flex-1 pb-4">
+                    <div className="flex items-center justify-between">
+                      <p className="text-sm font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">{activity.title}</p>
+                      <span className="text-xs font-medium text-slate-400">{activity.time}</span>
+                    </div>
+                    <p className="text-left text-sm text-slate-500 mt-1">{activity.details}</p>
+                  </div>
                 </div>
-              </div>
-              <div className="flex items-start space-x-3 pb-3 border-b">
-                <div className="w-2 h-2 bg-green-500 rounded-full mt-2" />
-                <div>
-                  <p className="text-sm font-medium">Notes saisies - Mathématiques CP-A</p>
-                  <p className="text-left text-xs text-gray-500">Il y a 5 heures</p>
-                </div>
-              </div>
-              <div className="flex items-start space-x-3">
-                <div className="w-2 h-2 bg-purple-500 rounded-full mt-2" />
-                <div>
-                  <p className="text-sm font-medium">Nouvelle classe créée - CE2-B</p>
-                  <p className="text-left text-xs text-gray-500">Hier</p>
-                </div>
-              </div>
+              ))}
             </div>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Répartition par niveau</CardTitle>
+        {/* Level Distribution */}
+        <Card className="border-none glass shadow-xl rounded-2xl">
+          <CardHeader className="border-b border-slate-100/50">
+            <CardTitle className="text-xl font-bold text-slate-900">Répartition par niveau</CardTitle>
           </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
+          <CardContent className="pt-6">
+            <div className="space-y-5">
               {['CP', 'CE1', 'CE2', 'CM1', 'CM2'].map((niveau) => {
                 const count = Array.isArray(stats.studentsList)
                   ? stats.studentsList.filter(s => s.niveau === niveau).length
                   : 0;
                 const percentage = stats.students > 0 ? Math.round((count / stats.students) * 100) : 0;
                 return (
-                  <div key={niveau}>
-                    <div className="flex justify-between text-sm mb-1">
-                      <span className="font-medium">{niveau}</span>
-                      <span className="text-gray-600">{count} élèves ({percentage}%)</span>
+                  <div key={niveau} className="group">
+                    <div className="flex justify-between text-sm mb-2">
+                      <span className="font-bold text-slate-700">{niveau}</span>
+                      <span className="text-slate-500 font-medium">{count} élèves <span className="text-slate-300 mx-1">|</span> {percentage}%</span>
                     </div>
-                    <div className="w-full bg-gray-200 rounded-full h-2">
+                    <div className="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
                       <div
-                        className="bg-indigo-600 h-2 rounded-full transition-all"
+                        className="bg-gradient-to-r from-indigo-600 to-violet-600 h-full rounded-full transition-all duration-1000 group-hover:shadow-[0_0_8px_rgba(79,70,229,0.5)]"
                         style={{ width: `${percentage}%` }}
                       />
                     </div>

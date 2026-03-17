@@ -144,36 +144,37 @@ const Classes = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Gestion des classes</h1>
-          <p className="text-left text-gray-600 mt-1">{classes.length} classes</p>
+          <h1 className="text-2xl font-bold text-slate-900">Gestion des classes</h1>
+          <p className="text-left text-slate-500 font-medium">{classes.length} classes enregistrées</p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div className="relative group w-full sm:w-64">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4 group-focus-within:text-slate-900 transition-colors" />
             <Input
-              placeholder="Rechercher une classe..."
+              placeholder="Rechercher..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10"
+              className="pl-10 h-10 w-full"
             />
           </div>
 
-          <Button onClick={openAddModal}>
+          <Button onClick={openAddModal} className="w-full sm:w-auto">
             <Plus className="w-4 h-4 mr-2" />
             Ajouter une classe
           </Button>
         </div>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Liste des classes</CardTitle>
+      <Card className="border-none shadow-xl glass overflow-hidden">
+        <CardHeader className="border-b border-slate-100/50">
+          <CardTitle className="text-lg font-bold text-slate-900">Liste des classes</CardTitle>
         </CardHeader>
-        <CardContent>
-          <Table>
+        <CardContent className="p-0 sm:p-6">
+          <div className="overflow-x-auto">
+            <Table className="min-w-[700px] sm:min-w-0">
             <TableHeader>
               <TableRow>
                 <TableHead>Nom</TableHead>
@@ -220,7 +221,8 @@ const Classes = () => {
                 ))
               )}
             </TableBody>
-          </Table>
+            </Table>
+          </div>
         </CardContent>
       </Card>
 

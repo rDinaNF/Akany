@@ -8,7 +8,7 @@ import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '../components/ui/select';
 import { toast } from 'sonner';
-import { Pencil, Trash2, Search, Filter, FileText } from 'lucide-react';
+import { Pencil, Trash2, Plus, Search, Filter, FileText } from 'lucide-react';
 import { getStoredData, setStoredData, mockGrades, mockStudents, mockSubjects } from '../mock/schoolData';
 import { useNavigate } from 'react-router-dom';
 
@@ -192,39 +192,37 @@ export default function Grades() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Gestion des notes</h1>
-          <p className="text-left text-gray-600 mt-1">{grades.length} notes enregistrées</p>
+          <h1 className="text-2xl font-bold text-slate-900">Gestion des notes</h1>
+          <p className="text-left text-slate-500 font-medium">{grades.length} notes enregistrées</p>
         </div>
 
-        {/* Barre de recherche + bouton Ajouter */}
-        <div className="flex items-center gap-3">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div className="relative group w-full sm:w-80">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4 group-focus-within:text-slate-900 transition-colors" />
             <Input
-              placeholder="Rechercher une note, élève, matière ou classe..."
+              placeholder="Rechercher..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10"
+              className="pl-10 h-10 w-full"
             />
           </div>
-          <Button onClick={handleOpenAdd}>
+          <Button onClick={handleOpenAdd} className="w-full sm:w-auto">
+            <Plus className="w-4 h-4 mr-2" />
             Ajouter une note
           </Button>
         </div>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Liste des notes</CardTitle>
+      <Card className="border-none shadow-xl glass overflow-hidden">
+        <CardHeader className="border-b border-slate-100/50">
+          <CardTitle className="text-lg font-bold text-slate-900">Liste des notes</CardTitle>
 
-          {/* Tablist trimestres + filtre par classe (à droite) */}
-          <div className="mt-4 flex items-center justify-between">
-            {/* Tablist */}
-            <div role="tablist" aria-label="Trimestres" className="flex items-center gap-2">
+          <div className="mt-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div role="tablist" aria-label="Trimestres" className="flex items-center gap-1 p-1 bg-slate-100/50 rounded-xl w-fit">
               {['T1', 'T2', 'T3'].map((t, idx) => {
-                const label = `Trimestre ${idx + 1}`;
+                const label = `T${idx + 1}`;
                 const active = trimesterFilter === t;
                 return (
                   <button
@@ -232,7 +230,11 @@ export default function Grades() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setTrimesterFilter(t)}
-                    className={`px-3 py-1 rounded-md text-sm font-medium ${active ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
+                    className={`px-4 py-1.5 rounded-lg text-sm font-bold transition-all duration-200 ${
+                      active 
+                        ? 'bg-slate-900 text-white shadow-md scale-105' 
+                        : 'text-slate-500 hover:text-slate-900 hover:bg-white'
+                    }`}
                   >
                     {label}
                   </button>
@@ -240,15 +242,14 @@ export default function Grades() {
               })}
             </div>
 
-            {/* Filtre par classe : icône + combobox-like select */}
             <div className="flex items-center gap-2">
-              <div className="flex items-center px-3 py-1 rounded-md bg-gray-50 border border-gray-200">
-                <Filter className="w-4 h-4 text-gray-600 mr-2" />
-                <label className="text-sm text-gray-700 mr-2">Classe</label>
+              <div className="flex items-center px-4 py-2 rounded-xl bg-white border border-slate-200 shadow-sm w-full lg:w-auto">
+                <Filter className="w-4 h-4 text-slate-400 mr-2" />
+                <label className="text-sm font-bold text-slate-600 mr-2">Classe:</label>
                 <select
                   value={classFilter}
                   onChange={(e) => setClassFilter(e.target.value)}
-                  className="bg-transparent text-sm outline-none"
+                  className="bg-transparent text-sm font-semibold outline-none text-slate-900 cursor-pointer w-full lg:w-auto"
                 >
                   <option value="">Toutes</option>
                   {classesDisponibles.map(c => (
@@ -260,8 +261,9 @@ export default function Grades() {
           </div>
         </CardHeader>
 
-        <CardContent>
-          <Table>
+        <CardContent className="p-0 sm:p-6">
+          <div className="overflow-x-auto">
+            <Table className="min-w-[900px] sm:min-w-0">
             <TableHeader>
               <TableRow>
                 <TableHead>Élève</TableHead>
@@ -304,7 +306,8 @@ export default function Grades() {
                 ))
               )}
             </TableBody>
-          </Table>
+            </Table>
+          </div>
         </CardContent>
       </Card>
 
